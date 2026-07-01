@@ -1,0 +1,12 @@
+.env
+
+uptime-kuma/*
+!uptime-kuma/.gitkeep
+
+logs/*.log
+outputs/*.json
+
+nginx/certs/*
+!nginx/certs/.gitkeep
+
+.DS_Store
