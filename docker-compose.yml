@@ -1,0 +1,65 @@
+services:
+  uptime-kuma:
+    image: louislam/uptime-kuma:1
+    container_name: uptime-kuma
+    restart: unless-stopped
+    ports:
+      - "${UPTIME_KUMA_BIND_ADDRESS:-127.0.0.1}:${UPTIME_KUMA_PORT:-3001}:3001"
+    volumes:
+      - ./uptime-kuma:/app/data
+    environment:
+      TZ: "${TZ:-UTC}"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+    healthcheck:
+      test: ["CMD", "node", "extra/healthcheck.js"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  monitor-provisioner:
+    build:
+      context: .
+      dockerfile: Dockerfile.provisioner
+    depends_on:
+      uptime-kuma:
+        condition: service_healthy
+    restart: "no"
+    environment:
+      UPTIME_KUMA_URL: http://uptime-kuma:3001
+      UPTIME_KUMA_USER: ${UPTIME_KUMA_USER:-admin}
+      UPTIME_KUMA_PASSWORD: ${UPTIME_KUMA_PASSWORD:?Set UPTIME_KUMA_PASSWORD}
+      APPLY_INCLUDE_TODO: ${APPLY_INCLUDE_TODO:-false}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      LOG_FORMAT: ${LOG_FORMAT:-json}
+      LOG_FILE: ${LOG_FILE:-logs/monitorctl.log}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
+    volumes:
+      - ./monitors:/app/monitors:ro
+      - ./logs:/app/logs
+      - ./outputs:/app/outputs
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: uptime-nginx
+    restart: unless-stopped
+    depends_on:
+      uptime-kuma:
+        condition: service_healthy
+    ports:
+      - "${NGINX_HTTP_PORT:-8080}:80"
+      - "${NGINX_HTTPS_PORT:-8443}:443"
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./nginx/certs:/etc/nginx/certs:ro
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1:80"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
