@@ -1,0 +1,15 @@
+FROM golang:1.23-alpine AS build
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
+COPY scripts ./scripts
+RUN CGO_ENABLED=0 go build -o /out/monitorctl ./scripts
+
+FROM alpine:3.20
+RUN apk add --no-cache ca-certificates
+WORKDIR /app
+COPY --from=build /out/monitorctl ./monitorctl
+COPY scripts/entrypoint.sh ./entrypoint.sh
+RUN chmod +x ./monitorctl ./entrypoint.sh && mkdir -p logs outputs
+
+ENTRYPOINT ["./entrypoint.sh"]
