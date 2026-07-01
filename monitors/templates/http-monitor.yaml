@@ -1,0 +1,16 @@
+app: example-app
+group: Example/Customer Journey
+monitors:
+  - name: Example API
+    url: "#TODO_DISCOVER_ENDPOINT"
+    method: GET
+    expected_status: 200
+    interval: 60
+    retry_interval: 30
+    max_retries: 2
+    timeout: 20
+    tags:
+      - example-app
+      - critical
+    notes: "Describe the business journey covered by this monitor."
+
