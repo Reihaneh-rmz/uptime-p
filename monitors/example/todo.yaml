@@ -1,0 +1,11 @@
+app: example
+group: Example/TODO
+monitors:
+  - name: Custom Endpoint TODO
+    url: "#TODO_DISCOVER_ENDPOINT"
+    method: GET
+    expected_status: 200
+    tags:
+      - example
+      - todo
+    notes: "TODO: Replace with the real endpoint you want to monitor. Skipped unless --include-todo is passed."
