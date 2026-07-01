@@ -1,0 +1,28 @@
+app: example
+group: Example/API
+monitors:
+  - name: HTTP Status Check
+    url: https://httpbin.org/status/200
+    method: GET
+    expected_status: 200
+    interval: 60
+    retry_interval: 30
+    max_retries: 2
+    timeout: 20
+    tags:
+      - example
+      - api
+      - critical
+    notes: "Confirms GET requests against a public HTTP testing endpoint return 200."
+  - name: HTTP POST Check
+    url: https://httpbin.org/post
+    method: POST
+    expected_status: 200
+    interval: 300
+    retry_interval: 60
+    max_retries: 1
+    timeout: 20
+    tags:
+      - example
+      - api
+    notes: "Confirms POST requests against a public HTTP testing endpoint succeed."
